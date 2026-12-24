@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Anjaneya Bike Service</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #101820;
@@ -12,43 +17,182 @@ body {
   text-align: center;
   padding: 25px 12px;
 }
+
+h1 {
+  color: #ff9800;
+  font-size: 25px;
+}
+
 .card {
   max-width: 360px;
   margin: 30px auto;
-  padding: 25px;
-  background: #ffffff;
+  padding: 25px 15px;
+  background: white;
   color: #222;
   border-radius: 18px;
 }
-h1 { color: #ff9800; }
-button {
-  background: #ff9800;
-  color: white;
-  border: 0;
-  padding: 14px 25px;
-  border-radius: 8px;
-  font-size: 18px;
+
+.scratch-box {
+  position: relative;
+  width: 100%;
+  height: 170px;
+  margin: 20px auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff3cd;
+}
+
+.prize {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 22px;
+  font-weight: bold;
+  color: #d35400;
+}
+
+.prize small {
+  font-size: 14px;
+  color: #333;
+  margin-top: 10px;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.note {
+  font-size: 13px;
+  color: #666;
 }
 </style>
 </head>
+
 <body>
 
 <h1>🏍️ ANJANEYA BIKE SERVICE</h1>
 <p>Kollapatti, Salem</p>
 
 <div class="card">
+
 <h2>🎁 New Year Scratch Card</h2>
+
 <p>உங்களுக்கான இலவச Scratch Card!</p>
-<h2>✨ உங்கள் அதிர்ஷ்டத்தைப் பாருங்கள் ✨</h2>
-<button onclick="showPrize()">Scratch Now</button>
-<p id="result"></p>
+
+<div class="scratch-box" id="scratchBox">
+
+<div class="prize">
+  🎉 வாழ்த்துகள்!
+  <small>இலவச Water Wash Demo பரிசு</small>
+</div>
+
+<canvas id="scratchCanvas"></canvas>
+
+</div>
+
+<p>👆 மேலே உள்ள வெள்ளி நிறத்தை விரலால் தேய்க்கவும்</p>
+
+<p class="note">
+இது சோதனைக்கான Demo மட்டும்.
+</p>
+
 </div>
 
 <script>
-function showPrize() {
- document.getElementById("result").innerHTML =
- "🎉 விரைவில் உங்கள் பரிசு விவரங்கள் இங்கே கிடைக்கும்!";
+const canvas = document.getElementById("scratchCanvas");
+const box = document.getElementById("scratchBox");
+const ctx = canvas.getContext("2d");
+
+let scratched = false;
+let revealed = false;
+
+function setupCanvas() {
+  const rect = box.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const gradient = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+  gradient.addColorStop(0, "#bdbdbd");
+  gradient.addColorStop(0.5, "#eeeeee");
+  gradient.addColorStop(1, "#999999");
+
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, rect.width, rect.height);
+
+  ctx.fillStyle = "#333";
+  ctx.font = "bold 20px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("SCRATCH HERE", rect.width / 2, 80);
+
+  ctx.font = "15px Arial";
+  ctx.fillText("விரலால் தேய்க்கவும்", rect.width / 2, 110);
+
+  ctx.globalCompositeOperation = "destination-out";
 }
+
+setupCanvas();
+
+function scratch(e) {
+  if (revealed) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  ctx.beginPath();
+  ctx.arc(x, y, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  scratched = true;
+  checkScratch();
+}
+
+function checkScratch() {
+  if (!scratched || revealed) return;
+
+  const pixels = ctx.getImageData(
+    0, 0, canvas.width, canvas.height
+  ).data;
+
+  let transparent = 0;
+  let total = 0;
+
+  for (let i = 3; i < pixels.length; i += 4) {
+    total++;
+    if (pixels[i] < 100) transparent++;
+  }
+
+  if (transparent / total > 0.45) {
+    revealed = true;
+    canvas.style.display = "none";
+  }
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  scratch(e);
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (e.buttons === 1 || e.pointerType === "touch") {
+    e.preventDefault();
+    scratch(e);
+  }
+});
 </script>
 
 </body>
