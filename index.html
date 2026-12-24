@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anjaneya Bike Service</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101820;
+  color: white;
+  text-align: center;
+  padding: 25px 12px;
+}
+.card {
+  max-width: 360px;
+  margin: 30px auto;
+  padding: 25px;
+  background: #ffffff;
+  color: #222;
+  border-radius: 18px;
+}
+h1 { color: #ff9800; }
+button {
+  background: #ff9800;
+  color: white;
+  border: 0;
+  padding: 14px 25px;
+  border-radius: 8px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🏍️ ANJANEYA BIKE SERVICE</h1>
+<p>Kollapatti, Salem</p>
+
+<div class="card">
+<h2>🎁 New Year Scratch Card</h2>
+<p>உங்களுக்கான இலவச Scratch Card!</p>
+<h2>✨ உங்கள் அதிர்ஷ்டத்தைப் பாருங்கள் ✨</h2>
+<button onclick="showPrize()">Scratch Now</button>
+<p id="result"></p>
+</div>
+
+<script>
+function showPrize() {
+ document.getElementById("result").innerHTML =
+ "🎉 விரைவில் உங்கள் பரிசு விவரங்கள் இங்கே கிடைக்கும்!";
+}
+</script>
+
+</body>
+</html>
