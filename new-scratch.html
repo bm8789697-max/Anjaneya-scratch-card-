@@ -3,59 +3,362 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anjaneya Scratch Card</title>
+<title>பரிசு கூப்பன் - Anjaneya Bike Service</title>
+
 <style>
+* {
+    box-sizing: border-box;
+}
+
 body {
-  font-family: Arial, sans-serif;
-  background: #fff4df;
-  text-align: center;
-  margin: 0;
-  padding: 20px;
+    margin: 0;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    background: #f3f3f3;
+    text-align: center;
 }
-h1 { color: #b22222; }
-.subtitle { color: #444; }
-.card-container {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: 600px;
-  margin: 25px auto;
+
+h1 {
+    color: #b3261e;
+    font-size: 25px;
+    margin-bottom: 5px;
 }
+
+.subtitle {
+    color: #555;
+    margin-bottom: 18px;
+}
+
+.counter {
+    background: #fff;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+}
+
 .card {
-  background: linear-gradient(135deg, #d4af37, #fff0a8);
-  border: 2px solid #b8860b;
-  border-radius: 12px;
-  padding: 22px 5px;
-  font-size: 20px;
-  font-weight: bold;
-  color: #5b3500;
+    background: linear-gradient(145deg, #fff8dc, #ffd76b);
+    border: 2px solid #d49b16;
+    border-radius: 10px;
+    padding: 16px 3px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #713b00;
+    cursor: pointer;
+    min-height: 75px;
 }
-.note { font-size: 14px; color: #555; }
+
+.card span {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.card:active {
+    transform: scale(0.96);
+}
+
+.footer {
+    margin-top: 25px;
+    color: #777;
+    font-size: 13px;
+}
+
+/* Scratch popup */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.box {
+    background: white;
+    width: 100%;
+    max-width: 350px;
+    padding: 20px;
+    border-radius: 16px;
+}
+
+.box h2 {
+    color: #b3261e;
+    margin-top: 0;
+}
+
+.scratchArea {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff2c6;
+    border: 2px solid #d49b16;
+}
+
+.prize {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-weight: bold;
+    color: #8b2600;
+    font-size: 24px;
+}
+
+.prize small {
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.instruction {
+    color: #555;
+    margin: 15px 0;
+}
+
+.closeBtn {
+    background: #b3261e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 25px;
+    font-size: 16px;
+    cursor: pointer;
+}
 </style>
 </head>
+
 <body>
 
-<h1>ANJANEYA BIKE SERVICE</h1>
-<h2>🎉 இலவச Scratch Card 🎉</h2>
-<p class="subtitle">உங்கள் அதிர்ஷ்டக் கார்டைத் தேர்வு செய்யுங்கள்!</p>
+<h1>ஆஞ்சநேயா பைக் சர்வீஸ்</h1>
 
-<h3>மொத்த கார்டுகள்: 650</h3>
-<h3>மீதமுள்ள கார்டுகள்: 650</h3>
+<div class="subtitle">🎁 பரிசு கூப்பன் 🎁</div>
 
-<div class="card-container" id="cards"></div>
+<div class="counter">
+    மொத்த கூப்பன்கள்: 650
+    <br><br>
+    மீதமுள்ள கூப்பன்கள்: 650
+</div>
 
-<p class="note">ஒரு வாடிக்கையாளருக்கு ஒரு கார்டு மட்டுமே.</p>
-<p>📍 கொல்லப்பட்டி</p>
+<div class="grid" id="cardGrid"></div>
+
+<div class="footer">
+    RIDE SAFE. RIDE SMOOTH. WE CARE YOUR BIKE
+</div>
+
+<div class="modal" id="modal">
+    <div class="box">
+
+        <h2>🎁 பரிசு கூப்பன்</h2>
+
+        <p>விரலால் தேய்த்துப் பரிசைப் பாருங்கள்!</p>
+
+        <div class="scratchArea">
+
+            <div class="prize">
+                <div id="prizeNumber">001</div>
+                <small>DEMO COUPON</small>
+            </div>
+
+            <canvas id="scratchCanvas"></canvas>
+
+        </div>
+
+        <div class="instruction">
+            வெள்ளி நிறத்தை விரலால் தேய்க்கவும்
+        </div>
+
+        <button class="closeBtn" onclick="closeCard()">
+            மூடு
+        </button>
+
+    </div>
+</div>
 
 <script>
-const container = document.getElementById("cards");
+
+const grid = document.getElementById("cardGrid");
 
 for (let i = 1; i <= 650; i++) {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.textContent = "🎁 " + i;
-  container.appendChild(card);
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    card.innerHTML = `
+        <span>🎁</span>
+        கூப்பன் ${i}
+    `;
+
+    card.onclick = function() {
+        openCard(i);
+    };
+
+    grid.appendChild(card);
 }
+
+const modal = document.getElementById("modal");
+const canvas = document.getElementById("scratchCanvas");
+const ctx = canvas.getContext("2d");
+
+let drawing = false;
+let revealed = false;
+let selectedNumber = 0;
+
+function openCard(number) {
+
+    selectedNumber = number;
+    revealed = false;
+
+    document.getElementById("prizeNumber").innerText =
+        String(number).padStart(3, "0");
+
+    modal.style.display = "flex";
+
+    setTimeout(setupScratch, 100);
+}
+
+function setupScratch() {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.globalCompositeOperation = "source-over";
+
+    const gradient = ctx.createLinearGradient(
+        0, 0, rect.width, rect.height
+    );
+
+    gradient.addColorStop(0, "#eeeeee");
+    gradient.addColorStop(0.5, "#aaaaaa");
+    gradient.addColorStop(1, "#eeeeee");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, rect.width, rect.height);
+
+    ctx.fillStyle = "#333";
+    ctx.font = "bold 22px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+        "தேய்க்கவும்",
+        rect.width / 2,
+        rect.height / 2
+    );
+
+    ctx.globalCompositeOperation = "destination-out";
+}
+
+function scratchStart(e) {
+
+    if (revealed) return;
+
+    drawing = true;
+    scratchMove(e);
+}
+
+function scratchMove(e) {
+
+    if (!drawing || revealed) return;
+
+    e.preventDefault();
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    checkScratch();
+}
+
+function scratchEnd() {
+    drawing = false;
+    checkScratch();
+}
+
+function checkScratch() {
+
+    if (revealed) return;
+
+    const data = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+    ).data;
+
+    let transparent = 0;
+    let total = 0;
+
+    const step = 40;
+
+    for (let i = 3; i < data.length; i += step) {
+
+        total++;
+
+        if (data[i] < 100) {
+            transparent++;
+        }
+    }
+
+    if (total > 0 && transparent / total > 0.45) {
+
+        revealed = true;
+
+        ctx.clearRect(
+            0, 0, canvas.width, canvas.height
+        );
+
+        document.querySelector(".instruction").innerText =
+            "🎉 உங்கள் Demo கூப்பன் எண்!";
+    }
+}
+
+canvas.addEventListener("pointerdown", scratchStart);
+canvas.addEventListener("pointermove", scratchMove);
+canvas.addEventListener("pointerup", scratchEnd);
+canvas.addEventListener("pointercancel", scratchEnd);
+
+function closeCard() {
+
+    modal.style.display = "none";
+
+    ctx.clearRect(
+        0, 0, canvas.width, canvas.height
+    );
+
+    document.querySelector(".instruction").innerText =
+        "வெள்ளி நிறத்தை விரலால் தேய்க்கவும்";
+}
+
 </script>
 
 </body>
